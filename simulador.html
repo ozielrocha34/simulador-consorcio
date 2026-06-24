@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Simulador de Lance — Consórcio</title>
+<style>
+  :root{
+    --navy-950:#0b1d33;
+    --navy-800:#13294b;
+    --navy-700:#1c3a63;
+    --teal-500:#1f7a6c;
+    --teal-400:#2a9d8a;
+    --sand-50:#f7f5ef;
+    --sand-100:#efebe0;
+    --ink-900:#10141c;
+    --ink-500:#5b6472;
+    --line:#dcd6c6;
+    --warn:#9a5b13;
+    --good:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--sand-50);
+    color:var(--ink-900);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:520px;
+    margin:0 auto;
+    padding:0 0 48px;
+  }
+  header{
+    background:linear-gradient(160deg,var(--navy-950) 0%,var(--navy-800) 65%,var(--navy-700) 100%);
+    color:var(--sand-50);
+    padding:32px 24px 28px;
+    border-radius:0 0 28px 28px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute;
+    right:-40px;top:-60px;
+    width:200px;height:200px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(42,157,138,0.35), transparent 70%);
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--teal-400);
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  h1{
+    font-family:'Source Serif Pro',Georgia,'Times New Roman',serif;
+    font-size:26px;
+    line-height:1.25;
+    margin:0 0 10px;
+    font-weight:600;
+    position:relative;
+    z-index:1;
+  }
+  header p{
+    margin:0;
+    font-size:13.5px;
+    line-height:1.55;
+    color:#c7cedb;
+    max-width:380px;
+    position:relative;
+    z-index:1;
+  }
+
+  section{padding:0 20px;}
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:20px 18px;
+    margin-top:18px;
+    box-shadow:0 1px 2px rgba(16,20,28,0.04);
+  }
+  .card-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--navy-800);
+    margin-bottom:16px;
+  }
+  .card-title .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--teal-500);
+    flex-shrink:0;
+  }
+
+  .field{margin-bottom:18px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-900);
+    margin-bottom:6px;
+  }
+  .field .hint{
+    font-size:11.5px;
+    color:var(--ink-500);
+    margin-top:5px;
+    line-height:1.4;
+  }
+  .money-input{
+    display:flex;
+    align-items:center;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    background:var(--sand-100);
+    padding:0 14px;
+    transition:border-color .15s;
+  }
+  .money-input:focus-within{
+    border-color:var(--teal-500);
+    background:#fff;
+  }
+  .money-input span{
+    font-family:'Source Serif Pro',Georgia,serif;
+    font-size:16px;
+    color:var(--ink-500);
+    padding-right:6px;
+  }
+  .money-input input{
+    border:none;
+    background:transparent;
+    outline:none;
+    font-family:'Source Serif Pro',Georgia,serif;
+    font-size:19px;
+    font-weight:600;
+    color:var(--navy-950);
+    width:100%;
+    padding:13px 0;
+  }
+  .pct-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .pct-row input[type=range]{
+    flex:1;
+    -webkit-appearance:none;
+    height:5px;
+    border-radius:3px;
+    background:var(--line);
+    outline:none;
+  }
+  .pct-row input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:20px;height:20px;
+    border-radius:50%;
+    background:var(--teal-500);
+    border:3px solid #fff;
+    box-shadow:0 1px 4px rgba(0,0,0,0.25);
+    cursor:pointer;
+  }
+  .pct-badge{
+    font-family:'Source Serif Pro',Georgia,serif;
+    font-weight:700;
+    font-size:16px;
+    color:var(--navy-800);
+    min-width:52px;
+    text-align:right;
+  }
+
+  .results-card{
+    background:linear-gradient(165deg,var(--navy-950),var(--navy-800));
+    border:none;
+    color:#fff;
+  }
+  .hero-result{
+    text-align:center;
+    padding:6px 0 18px;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+    margin-bottom:18px;
+  }
+  .hero-result .label{
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    color:#9fb3cc;
+    margin-bottom:8px;
+  }
+  .hero-result .value{
+    font-family:'Source Serif Pro',Georgia,serif;
+    font-size:38px;
+    font-weight:700;
+    color:#fff;
+    letter-spacing:-0.5px;
+  }
+  .hero-result .value sup{
+    font-size:18px;
+    font-weight:600;
+    opacity:.7;
+  }
+
+  .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:10px 0;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    font-size:14px;
+  }
+  .row:last-child{border-bottom:none;}
+  .row .k{color:#c7cedb;}
+  .row .v{
+    font-family:'Source Serif Pro',Georgia,serif;
+    font-weight:600;
+    font-size:16px;
+    color:#fff;
+  }
+  .row.sub .k, .row.sub .v{
+    font-size:12.5px;
+    color:#9fb3cc;
+    font-weight:400;
+  }
+  .row.highlight .v{ color:var(--teal-400); }
+
+  .breakdown-bar{
+    display:flex;
+    height:10px;
+    border-radius:6px;
+    overflow:hidden;
+    margin:14px 0 6px;
+    background:rgba(255,255,255,0.1);
+  }
+  .seg-bem{ background:#5b85b8; }
+  .seg-embutido{ background:var(--teal-400); }
+  .legend{
+    display:flex;
+    gap:16px;
+    font-size:11px;
+    color:#9fb3cc;
+    margin-bottom:4px;
+  }
+  .legend span{display:flex;align-items:center;gap:5px;}
+  .legend .sw{width:8px;height:8px;border-radius:50%;display:inline-block;}
+
+  .note-box{
+    margin-top:18px;
+    padding:14px 16px;
+    border-radius:12px;
+    background:#fdf6ea;
+    border:1px solid #ecdcb4;
+    font-size:12.5px;
+    line-height:1.55;
+    color:#6b4a14;
+  }
+  .note-box strong{color:var(--warn);}
+
+  footer{
+    text-align:center;
+    padding:28px 24px 8px;
+    font-size:11px;
+    color:var(--ink-500);
+    line-height:1.6;
+  }
+
+  @media (max-width:380px){
+    h1{font-size:22px;}
+    .hero-result .value{font-size:32px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Simulador · Consórcio</div>
+    <h1>Quanto de carta você precisa para o bem que quer?</h1>
+    <p>Informe o valor do bem e o lance que você já tem disponível. O cálculo é automático.</p>
+  </header>
+
+  <section>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Dados do bem</div>
+
+      <div class="field">
+        <label for="valorBem">Valor do veículo / bem pretendido</label>
+        <div class="money-input">
+          <span>R$</span>
+          <input type="text" id="valorBem" inputmode="decimal" value="190.000,00">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>O bem representa quanto da carta?</label>
+        <div class="pct-row">
+          <input type="range" id="pctBem" min="50" max="90" step="1" value="70">
+          <div class="pct-badge" id="pctBemLabel">70%</div>
+        </div>
+        <div class="hint">O restante (<span id="pctEmbutidoHint">30%</span>) é o lance embutido, que sai do próprio crédito.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Lance próprio</div>
+      <div class="field">
+        <label for="lanceProprio">Valor que você já tem disponível</label>
+        <div class="money-input">
+          <span>R$</span>
+          <input type="text" id="lanceProprio" inputmode="decimal" value="70.000,00">
+        </div>
+        <div class="hint">Esse valor se soma ao lance embutido para formar o lance total na contemplação.</div>
+      </div>
+    </div>
+
+    <div class="card results-card">
+      <div class="card-title" style="color:#9fb3cc;"><span class="dot" style="background:var(--teal-400);"></span>Resultado da simulação</div>
+
+      <div class="hero-result">
+        <div class="label">Carta de crédito necessária</div>
+        <div class="value"><sup>R$</sup> <span id="resCarta">0</span></div>
+      </div>
+
+      <div class="breakdown-bar" id="breakdownBar"></div>
+      <div class="legend">
+        <span><i class="sw seg-bem" style="background:#5b85b8;"></i>Valor do bem</span>
+        <span><i class="sw seg-embutido" style="background:var(--teal-400);"></i>Lance embutido</span>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <div class="k">Lance embutido (sai do crédito)</div>
+        <div class="v" id="resEmbutido">—</div>
+      </div>
+      <div class="row">
+        <div class="k">Lance próprio (você já tem)</div>
+        <div class="v" id="resProprio">—</div>
+      </div>
+      <div class="row highlight">
+        <div class="k">Lance total na contemplação</div>
+        <div class="v" id="resLanceTotal">—</div>
+      </div>
+      <div class="row sub">
+        <div class="k">% do lance total sobre a carta</div>
+        <div class="v" id="resPctTotal">—</div>
+      </div>
+      <div class="row">
+        <div class="k">Crédito líquido após o lance</div>
+        <div class="v" id="resLiquido">—</div>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <strong>Importante:</strong> esta é uma simulação ilustrativa. Valores reais de contemplação, lances e correções variam por administradora e por grupo. Consulte sempre as condições contratuais.
+    </div>
+  </section>
+
+  <footer>
+    Simulador de lance para consórcio<br>
+    Toque para ajustar os valores — o resultado atualiza em tempo real
+  </footer>
+</div>
+
+<script>
+function parseMoney(str){
+  if(!str) return 0;
+  let clean = str.replace(/[^\d,.-]/g,'');
+  clean = clean.replace(/\./g,'').replace(',', '.');
+  const v = parseFloat(clean);
+  return isNaN(v) ? 0 : v;
+}
+function formatMoney(num){
+  return num.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function formatMoneyInput(num){
+  return num.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+const valorBemEl = document.getElementById('valorBem');
+const lanceProprioEl = document.getElementById('lanceProprio');
+const pctBemEl = document.getElementById('pctBem');
+const pctBemLabel = document.getElementById('pctBemLabel');
+const pctEmbutidoHint = document.getElementById('pctEmbutidoHint');
+
+function attachMoneyField(el){
+  el.addEventListener('blur', () => {
+    const v = parseMoney(el.value);
+    el.value = formatMoneyInput(v);
+    calcular();
+  });
+  el.addEventListener('input', calcular);
+}
+attachMoneyField(valorBemEl);
+attachMoneyField(lanceProprioEl);
+
+pctBemEl.addEventListener('input', () => {
+  pctBemLabel.textContent = pctBemEl.value + '%';
+  pctEmbutidoHint.textContent = (100 - parseInt(pctBemEl.value)) + '%';
+  calcular();
+});
+
+function calcular(){
+  const valorBem = parseMoney(valorBemEl.value);
+  const lanceProprio = parseMoney(lanceProprioEl.value);
+  const pctBem = parseInt(pctBemEl.value) / 100;
+  const pctEmbutido = 1 - pctBem;
+
+  const carta = pctBem > 0 ? valorBem / pctBem : 0;
+  const lanceEmbutido = carta * pctEmbutido;
+  const lanceTotal = lanceEmbutido + lanceProprio;
+  const pctLanceTotal = carta > 0 ? lanceTotal / carta : 0;
+  const liquido = carta - lanceTotal;
+
+  document.getElementById('resCarta').textContent = formatMoney(carta);
+  document.getElementById('resEmbutido').textContent = 'R$ ' + formatMoney(lanceEmbutido);
+  document.getElementById('resProprio').textContent = 'R$ ' + formatMoney(lanceProprio);
+  document.getElementById('resLanceTotal').textContent = 'R$ ' + formatMoney(lanceTotal);
+  document.getElementById('resPctTotal').textContent = (pctLanceTotal*100).toFixed(1) + '%';
+  document.getElementById('resLiquido').textContent = 'R$ ' + formatMoney(liquido);
+
+  const bar = document.getElementById('breakdownBar');
+  const bemPct = carta > 0 ? (valorBem/carta*100) : 0;
+  const embPct = carta > 0 ? (lanceEmbutido/carta*100) : 0;
+  bar.innerHTML = `<div class="seg-bem" style="width:${bemPct}%"></div><div class="seg-embutido" style="width:${embPct}%"></div>`;
+}
+
+calcular();
+</script>
+</body>
+</html>
